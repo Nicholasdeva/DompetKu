@@ -33,7 +33,8 @@ Set semua variabel berikut di Vercel Project Settings → Environment Variables
 | `APP_ENV` | `production` | Mengaktifkan validasi production pada entrypoint. |
 | `APP_KEY` | `base64:...` | **Wajib.** Generate lokal: `php artisan key:generate --show`, lalu simpan hanya di Vercel. |
 | `APP_DEBUG` | `false` | Entrypoint menolak nilai selain `false` di production. |
-| `APP_URL` | `https://<domain-vercel-anda>` | **Wajib**, harus HTTPS. |
+| `APP_URL` | `https://<domain-vercel-anda>` | **Wajib**, harus HTTPS dan harus sama dengan domain deployment yang aktif (perbarui bila domain berganti, mis. dari deployment lama ke `https://dompetku-eta-mauve.vercel.app`). |
+| `ASSET_URL` | *(kosongkan — jangan diisi)* | Aplikasi menghasilkan URL asset dari request yang masuk (diteruskan proxy Vercel), bukan dari `ASSET_URL`. Bila terisi di Vercel, nilainya harus HTTPS dengan domain aktif — entrypoint menolak URL HTTP. |
 | `DB_CONNECTION` | `supabase` | Entrypoint menolak SQLite (tidak persisten di container Vercel). |
 | `DB_URL` | `postgresql://...` | **Wajib bila** `SUPABASE_DB_*` tidak diisi. Connection string Supabase (pooler). Nilai ini adalah secret. |
 | `SUPABASE_DB_HOST` | — | Alternatif `DB_URL`: wajib bersama `SUPABASE_DB_DATABASE`, `SUPABASE_DB_USERNAME`, `SUPABASE_DB_PASSWORD`. |
@@ -92,6 +93,32 @@ docker run --rm -p 18080:18080 -e PORT=18080 -e APP_ENV=production \
   -e APP_KEY=... -e APP_URL=https://example.com \
   -e DB_CONNECTION=supabase -e DB_URL=postgresql://... dompetku:vercel
 ```
+
+## Troubleshooting: Mixed Content / tampilan tidak ter-style
+
+Bila halaman HTTPS meminta asset (CSS/logo) melalui `http://` atau domain
+deployment lama, penyebabnya adalah URL asset yang dihasilkan aplikasi
+mengikuti scheme/host request yang diterima container, bukan hardcoded di
+kode. Aplikasi mengatasinya melalui:
+
+- `trustProxies(at: '*')` di `bootstrap/app.php` — header
+  `X-Forwarded-Proto`/`X-Forwarded-Host` dari edge Vercel dipercaya, sehingga
+  scheme dan host asset mengikuti domain yang sedang diakses pengguna
+  (termasuk deployment Preview).
+- `URL::forceScheme('https')` untuk environment production di
+  `AppServiceProvider` — semua URL yang dihasilkan memakai HTTPS.
+
+Checklist environment Vercel untuk kasus ini:
+
+1. `APP_URL` harus `https://` dengan domain deployment **yang aktif**
+   (bukan domain deployment sebelumnya, bukan `http://`).
+2. `ASSET_URL` kosongkan (lihat tabel di atas).
+3. `APP_ENV=production`, `APP_DEBUG=false`.
+4. Redeploy setelah mengubah environment variable — perubahan env tidak
+   berlaku pada deployment yang sudah ter-build.
+
+Perubahan di atas tidak mengubah desain/UI: file CSS/JS yang dimuat sama
+persis dengan build Vite lokal, hanya asal URL-nya yang benar.
 
 ## Catatan operasional
 

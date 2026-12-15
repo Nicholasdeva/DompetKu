@@ -11,6 +11,7 @@ report_environment_variable() {
 
 report_environment_variable APP_KEY "${APP_KEY:-}"
 report_environment_variable APP_URL "${APP_URL:-}"
+report_environment_variable ASSET_URL "${ASSET_URL:-}"
 report_environment_variable DB_URL "${DB_URL:-}"
 report_environment_variable SUPABASE_DB_HOST "${SUPABASE_DB_HOST:-}"
 report_environment_variable SUPABASE_DB_DATABASE "${SUPABASE_DB_DATABASE:-}"
@@ -40,6 +41,16 @@ if [ "${APP_ENV:-}" = "production" ]; then
             exit 64
             ;;
     esac
+
+    if [ -n "${ASSET_URL:-}" ]; then
+        case "$ASSET_URL" in
+            https://*) ;;
+            *)
+                echo "ASSET_URL must use HTTPS in production; leave it unset to serve assets from the deployment domain." >&2
+                exit 64
+                ;;
+        esac
+    fi
 
     if [ "${DB_CONNECTION:-}" != "supabase" ]; then
         echo "DB_CONNECTION must be supabase; SQLite is not persistent in Vercel containers." >&2
