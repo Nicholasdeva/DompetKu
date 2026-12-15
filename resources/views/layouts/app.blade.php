@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="google-site-verification" content="m7VRtFjExgm6uWs0TzeWnLKHlKN_iB0q2ChQkktn1bc" />
     <meta name="theme-color" content="#102a43">
     <title>{{ $title ?? 'DompetKu' }} · DompetKu</title>
     <link rel="icon" type="image/png" sizes="48x48" href="{{ asset('favicon.png') }}">
