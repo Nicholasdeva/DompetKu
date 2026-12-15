@@ -1,0 +1,76 @@
+<div class="min-h-screen">
+    <aside class="fixed inset-y-0 left-0 z-20 hidden h-screen min-h-screen w-[250px] overflow-y-auto overscroll-contain border-r border-slate-200 bg-white px-5 py-7 lg:flex lg:flex-col">
+        <x-dompetku-logo href="{{ route('dashboard') }}" image-class="h-8 w-auto" class="justify-start px-3" />
+        <p class="mb-3 mt-12 px-3 text-[11px] font-bold uppercase tracking-[.18em] text-slate-400">Menu utama</p>
+        <nav class="space-y-1">
+            @foreach (['dashboard' => 'Dashboard', 'transactions' => 'Transaksi', 'categories' => 'Kategori', 'reports' => 'Laporan', 'history' => 'Riwayat', 'settings' => 'Pengaturan'] as $route => $label)
+                <a href="{{ route($route) }}" class="flex items-center rounded-xl px-3 py-3 text-sm font-semibold {{ request()->routeIs($route) ? 'bg-emerald-50 text-emerald-800' : 'text-slate-600 hover:bg-slate-50' }}">{{ $label }}</a>
+            @endforeach
+        </nav>
+    </aside>
+
+    <main class="min-w-0 lg:ml-[250px]">
+        <header class="flex items-center justify-between border-b border-slate-200 bg-white px-5 py-4 sm:px-8">
+            <x-dompetku-logo href="{{ route('dashboard') }}" image-class="h-7 w-auto" class="lg:hidden" />
+            <div class="hidden text-sm text-slate-500 lg:block">Riwayat transaksi pribadi</div>
+            <div class="flex items-center gap-3"><span class="hidden text-sm font-semibold text-slate-600 sm:block">{{ auth()->user()->name }}</span><div class="grid size-9 place-items-center rounded-full bg-emerald-100 text-sm font-bold text-emerald-800">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div><form method="POST" action="{{ route('logout') }}">@csrf<button class="text-sm font-semibold text-slate-500 hover:text-navy-900">Keluar</button></form></div>
+        </header>
+
+        <div class="px-4 py-7 pb-24 sm:px-8 sm:py-9 lg:px-10 lg:pb-10">
+            <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
+                <div><p class="text-sm text-slate-500">Catatan keuangan</p><h1 class="mt-1 text-2xl font-bold tracking-tight text-navy-950 sm:text-3xl">Riwayat transaksi</h1><p class="mt-2 text-sm text-slate-500">Temukan catatan berdasarkan tanggal, jenis, atau kategori.</p></div>
+                <a href="{{ route('transactions') }}" class="rounded-xl bg-navy-900 px-4 py-3 text-sm font-bold text-white  hover:bg-navy-800">＋ Tambah transaksi</a>
+            </div>
+
+            @if ($statusMessage !== '')
+                <div role="status" class="mb-5 flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800"><span>{{ $statusMessage }}</span><button wire:click="$set('statusMessage', '')" aria-label="Tutup" class="text-emerald-700">×</button></div>
+            @endif
+
+            <form wire:submit="applyFilters" class="mb-5 rounded-2xl border border-slate-200 bg-white p-4  sm:p-5">
+                <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                    <label class="text-xs font-bold text-slate-500">Rentang tanggal<select wire:model.live="dateRange" class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-navy-950 outline-none focus:border-emerald-500">@foreach ($dateRanges as $key => $label)<option value="{{ $key }}">{{ $label }}</option>@endforeach</select>@error('dateRange')<span class="mt-1 block text-rose-600">{{ $message }}</span>@enderror</label>
+                    @if ($dateRange === 'custom')
+                        <label class="text-xs font-bold text-slate-500">Tanggal awal<input wire:model="startDate" type="date" required class="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-emerald-500">@error('startDate')<span class="mt-1 block text-rose-600">{{ $message }}</span>@enderror</label>
+                        <label class="text-xs font-bold text-slate-500">Tanggal akhir<input wire:model="endDate" type="date" required class="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-emerald-500">@error('endDate')<span class="mt-1 block text-rose-600">{{ $message }}</span>@enderror</label>
+                    @endif
+                    <label class="text-xs font-bold text-slate-500">Jenis transaksi<select wire:model.live="type" class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal text-navy-950 outline-none focus:border-emerald-500"><option value="all">Semua jenis</option><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option></select>@error('type')<span class="mt-1 block text-rose-600">{{ $message }}</span>@enderror</label>
+                    <label class="text-xs font-bold text-slate-500">Kategori<select wire:model="categoryId" class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal text-navy-950 outline-none focus:border-emerald-500"><option value="">Semua kategori</option>@foreach ($categoryOptions as $category)<option value="{{ $category->id }}">{{ $category->icon }} {{ $category->name }}{{ $category->is_active ? '' : ' (nonaktif)' }}</option>@endforeach</select>@error('categoryId')<span class="mt-1 block text-rose-600">{{ $message }}</span>@enderror</label>
+                    <label class="text-xs font-bold text-slate-500">Cari deskripsi<input wire:model="search" type="search" maxlength="120" placeholder="Contoh: belanja bulanan" class="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-emerald-500">@error('search')<span class="mt-1 block text-rose-600">{{ $message }}</span>@enderror</label>
+                    <label class="text-xs font-bold text-slate-500">Urutkan<select wire:model="sort" class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal text-navy-950 outline-none focus:border-emerald-500"><option value="date_desc">Tanggal terbaru</option><option value="date_asc">Tanggal terlama</option><option value="amount_desc">Nominal terbesar</option><option value="amount_asc">Nominal terkecil</option></select>@error('sort')<span class="mt-1 block text-rose-600">{{ $message }}</span>@enderror</label>
+                    <label class="text-xs font-bold text-slate-500">Data per halaman<select wire:model="perPage" class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal text-navy-950 outline-none focus:border-emerald-500"><option value="10">10</option><option value="25">25</option><option value="50">50</option></select>@error('perPage')<span class="mt-1 block text-rose-600">{{ $message }}</span>@enderror</label>
+                </div>
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-3"><p class="text-xs text-slate-500">{{ $history['active_filter_count'] }} filter aktif <span class="px-1">·</span> {{ $history['start']->format('d/m/Y') }} – {{ $history['end']->format('d/m/Y') }}</p><div class="flex gap-2"><button wire:click="resetFilters" type="button" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-50">Reset filter</button><button wire:loading.attr="disabled" type="submit" class="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-60"><span wire:loading.remove wire:target="applyFilters">Terapkan</span><span wire:loading wire:target="applyFilters">Memperbarui…</span></button></div></div>
+            </form>
+
+            <section class="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                @foreach ([['Total pemasukan', $history['summary']['income'], 'text-emerald-700'], ['Total pengeluaran', $history['summary']['expense'], 'text-rose-700'], ['Selisih', $history['summary']['cash_flow'], $history['summary']['cash_flow'] >= 0 ? 'text-emerald-700' : 'text-rose-700']] as [$label, $amount, $color])
+                    <article class="rounded-2xl border border-slate-200 bg-white p-4  sm:p-5"><p class="text-xs font-semibold text-slate-500">{{ $label }}</p><p class="mt-2 text-xl font-extrabold {{ $color }}">{{ $amount < 0 ? '−' : '' }}Rp{{ number_format(abs($amount), 0, ',', '.') }}</p></article>
+                @endforeach
+                <article class="rounded-2xl border border-slate-200 bg-white p-4  sm:p-5"><p class="text-xs font-semibold text-slate-500">Jumlah transaksi</p><p class="mt-2 text-xl font-extrabold text-navy-950">{{ number_format($history['summary']['transaction_count'], 0, ',', '.') }}</p></article>
+            </section>
+
+            <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white ">
+                <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4"><div><h2 class="font-bold text-navy-950">Transaksi sesuai filter</h2><p class="mt-0.5 text-xs text-slate-500">{{ number_format($history['transactions']->total(), 0, ',', '.') }} catatan</p></div><span wire:loading class="text-xs font-semibold text-emerald-700">Memuat…</span></div>
+
+                @if ($history['transactions']->isEmpty())
+                    <div class="grid min-h-64 place-items-center px-6 py-12 text-center"><div><span class="mx-auto grid size-14 place-items-center rounded-2xl bg-emerald-50 text-2xl text-emerald-700">⌕</span><h3 class="mt-4 font-bold text-navy-950">{{ $history['filters']['search'] !== '' ? 'Pencarian tidak menemukan hasil' : ($history['has_transactions'] ? 'Tidak ada transaksi yang cocok' : 'Belum ada transaksi') }}</h3><p class="mt-1 max-w-sm text-sm leading-6 text-slate-500">{{ $history['filters']['search'] !== '' || $history['has_transactions'] ? 'Coba sesuaikan filter atau kata kunci pencarian.' : 'Tambahkan transaksi pertamamu untuk mulai mengisi riwayat.' }}</p><div class="mt-5 flex justify-center gap-2">@if ($history['active_filter_count'] > 0)<button wire:click="resetFilters" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-600">Reset filter</button>@endif<a href="{{ route('transactions') }}" class="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white">Tambah transaksi</a></div></div></div>
+                @else
+                    <div class="hidden overflow-x-auto sm:block"><table class="w-full min-w-[920px] text-left text-sm"><thead class="bg-stone-50 text-xs uppercase tracking-wide text-slate-500"><tr><th class="px-5 py-3">Tanggal</th><th class="px-5 py-3">Deskripsi</th><th class="px-5 py-3">Kategori</th><th class="px-5 py-3">Jenis</th><th class="px-5 py-3 text-right">Nominal</th><th class="px-5 py-3 text-right">Aksi</th></tr></thead><tbody class="divide-y divide-slate-100">
+                        @foreach ($history['transactions'] as $transaction)
+                            <tr wire:key="history-transaction-{{ $transaction->id }}"><td class="whitespace-nowrap px-5 py-4 text-slate-600">{{ $transaction->transaction_date->locale('id')->translatedFormat('d M Y') }}</td><td class="max-w-72 truncate px-5 py-4 font-semibold text-navy-950">{{ $transaction->description ?: 'Tanpa deskripsi' }}</td><td class="px-5 py-4 text-slate-600">{{ $transaction->category?->icon }} {{ $transaction->category?->name ?? 'Tanpa kategori' }}</td><td class="px-5 py-4"><span class="rounded-full px-2.5 py-1 text-xs font-bold {{ $transaction->type === 'income' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700' }}">{{ $transaction->type === 'income' ? 'Pemasukan' : 'Pengeluaran' }}</span></td><td class="whitespace-nowrap px-5 py-4 text-right font-bold {{ $transaction->type === 'income' ? 'text-emerald-700' : 'text-rose-700' }}">{{ $transaction->type === 'income' ? '+' : '−' }}Rp{{ number_format($transaction->amount, 0, ',', '.') }}</td><td class="px-5 py-4"><div class="flex justify-end gap-1"><a href="{{ route('history.show', $transaction->id) }}" class="rounded-lg px-2.5 py-2 text-xs font-bold text-navy-800 hover:bg-slate-100">Detail</a><a href="{{ route('transactions', ['edit' => $transaction->id]) }}" class="rounded-lg px-2.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100">Edit</a><button wire:click="confirmDelete({{ $transaction->id }})" class="rounded-lg px-2.5 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50">Hapus</button></div></td></tr>
+                        @endforeach
+                    </tbody></table></div>
+
+                    <ul class="divide-y divide-slate-100 sm:hidden">@foreach ($history['transactions'] as $transaction)<li wire:key="history-card-{{ $transaction->id }}" class="space-y-3 p-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><p class="truncate text-sm font-bold text-navy-950">{{ $transaction->description ?: 'Tanpa deskripsi' }}</p><p class="mt-1 text-xs text-slate-500">{{ $transaction->transaction_date->locale('id')->translatedFormat('d M Y') }} <span class="px-1">·</span> {{ $transaction->category?->icon }} {{ $transaction->category?->name ?? 'Tanpa kategori' }}</p></div><p class="whitespace-nowrap text-right text-sm font-extrabold {{ $transaction->type === 'income' ? 'text-emerald-700' : 'text-rose-700' }}">{{ $transaction->type === 'income' ? '+' : '−' }}Rp{{ number_format($transaction->amount, 0, ',', '.') }}</p></div><div class="flex items-center justify-between"><span class="rounded-full px-2.5 py-1 text-xs font-bold {{ $transaction->type === 'income' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700' }}">{{ $transaction->type === 'income' ? 'Pemasukan' : 'Pengeluaran' }}</span><div class="flex gap-1"><a href="{{ route('history.show', $transaction->id) }}" class="rounded-lg px-2 py-1.5 text-xs font-bold text-navy-800">Detail</a><a href="{{ route('transactions', ['edit' => $transaction->id]) }}" class="rounded-lg px-2 py-1.5 text-xs font-bold text-slate-600">Edit</a><button wire:click="confirmDelete({{ $transaction->id }})" class="rounded-lg px-2 py-1.5 text-xs font-bold text-rose-600">Hapus</button></div></div></li>@endforeach</ul>
+                    <div class="border-t border-slate-100 px-4 py-4 sm:px-5">{{ $history['transactions']->links() }}</div>
+                @endif
+            </section>
+        </div>
+
+        @if ($deletingId !== null)
+            <div class="fixed inset-0 z-40 grid place-items-center bg-navy-950/50 p-5 backdrop-blur-sm"><section role="alertdialog" aria-modal="true" aria-labelledby="history-delete-title" class="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl"><div class="grid size-12 place-items-center rounded-2xl bg-rose-50 text-xl text-rose-700">!</div><h2 id="history-delete-title" class="mt-4 text-lg font-extrabold text-navy-950">Hapus transaksi ini?</h2><p class="mt-2 text-sm leading-6 text-slate-500">Transaksi yang dihapus tidak dapat dikembalikan.</p><div class="mt-6 flex justify-end gap-2"><button wire:click="$set('deletingId', null)" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-600">Batal</button><button wire:click="delete" wire:loading.attr="disabled" class="rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-rose-700 disabled:opacity-60">Ya, hapus</button></div></section></div>
+        @endif
+
+        <x-mobile-navigation />
+    </main>
+</div>

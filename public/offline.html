@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#102a43">
+    <title>Offline · DompetKu</title>
+    <style>
+        :root { color-scheme: light; font-family: system-ui, sans-serif; background: #fafaf9; color: #0b1f33; }
+        body { display: grid; min-height: 100vh; margin: 0; padding: 1.25rem; box-sizing: border-box; place-items: center; }
+        main { width: min(100%, 28rem); padding: 2rem; border: 1px solid #e2e8f0; border-radius: 1.5rem; background: white; box-shadow: 0 12px 32px #0b1f3312; }
+        img { display: block; width: min(100%, 13rem); height: auto; margin-bottom: 2rem; }
+        h1 { margin: 0; font-size: 1.5rem; }
+        p { color: #475569; line-height: 1.65; }
+        button { min-height: 2.75rem; padding: .7rem 1rem; border: 0; border-radius: .75rem; background: #102a43; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <main>
+        <img src="/images/dompetku-logo-horizontal.png" width="507" height="121" alt="DompetKu">
+        <h1>Kamu sedang offline</h1>
+        <p>DompetKu memerlukan koneksi internet untuk membuka dashboard dan data keuangan. Tidak ada transaksi yang disimpan di perangkat saat offline.</p>
+        <button type="button" onclick="window.location.reload()">Coba lagi</button>
+    </main>
+</body>
+</html>
