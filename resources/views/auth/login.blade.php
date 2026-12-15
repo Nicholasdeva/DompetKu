@@ -1,4 +1,9 @@
-@extends('layouts.app', ['title' => 'Masuk'])
+@extends('layouts.app', [
+    'title' => 'Masuk',
+    'seoTitle' => 'DompetKu – Aplikasi Manajemen Keuangan Pribadi',
+    'metaDescription' => 'DompetKu membantu Anda mencatat pemasukan, pengeluaran, dan memantau kondisi keuangan pribadi dengan mudah.',
+    'canonicalUrl' => route('login'),
+])
 
 @section('content')
 <main class="grid min-h-screen lg:grid-cols-[1fr_1fr]">

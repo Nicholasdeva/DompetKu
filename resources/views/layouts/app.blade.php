@@ -5,7 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="google-site-verification" content="m7VRtFjExgm6uWs0TzeWnLKHlKN_iB0q2ChQkktn1bc" />
     <meta name="theme-color" content="#102a43">
-    <title>{{ $title ?? 'DompetKu' }} · DompetKu</title>
+    <title>{{ $seoTitle ?? (($title ?? 'DompetKu').' · DompetKu') }}</title>
+    @if (! empty($metaDescription))
+        <meta name="description" content="{{ $metaDescription }}">
+        <meta property="og:title" content="{{ $seoTitle ?? (($title ?? 'DompetKu').' · DompetKu') }}">
+        <meta property="og:description" content="{{ $metaDescription }}">
+        <meta property="og:type" content="website">
+        <meta property="og:url" content="{{ $canonicalUrl ?? '' }}">
+        <meta property="og:site_name" content="DompetKu">
+    @endif
+    @if (! empty($canonicalUrl))
+        <link rel="canonical" href="{{ $canonicalUrl }}">
+    @endif
     <link rel="icon" type="image/png" sizes="48x48" href="{{ asset('favicon.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
     <link rel="manifest" href="{{ asset('site.webmanifest') }}">
