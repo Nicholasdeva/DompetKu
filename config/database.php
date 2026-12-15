@@ -101,6 +101,7 @@ return [
 
         'supabase' => [
             'driver' => 'pgsql',
+            'url' => env('DB_URL'),
             'host' => env('SUPABASE_DB_HOST'),
             'port' => env('SUPABASE_DB_PORT', '6543'),
             'database' => env('SUPABASE_DB_DATABASE'),
