@@ -19,6 +19,10 @@ class SettingsController extends Controller
     {
         $user = $request->user();
         $sections = [
+            'categories' => [
+                'label' => 'Kategori',
+                'description' => 'Kelola kategori pemasukan dan pengeluaranmu.',
+            ],
             'profile' => [
                 'label' => 'Profil',
                 'description' => 'Perbarui nama dan alamat email akunmu.',

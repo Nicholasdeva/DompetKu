@@ -8,6 +8,10 @@ const standaloneMode = window.matchMedia('(display-mode: standalone)').matches |
 let deferredInstallPrompt = null;
 let connectionNoticeTimeout = null;
 
+if (document.documentElement.dataset.dompetkuSplash === 'show') {
+    window.setTimeout(() => window.dompetkuDismissSplash?.(), 1200);
+}
+
 const showConnectionNotice = (message, isOffline) => {
     if (!connectionNotice) {
         return;

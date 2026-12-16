@@ -18,6 +18,7 @@
         <livewire:auth.login-form />
         <p class="mt-7 text-center text-sm text-slate-500">Belum punya akun? <a class="font-bold text-emerald-700 hover:text-emerald-800" href="{{ route('register') }}">Buat akun</a></p>
         <p class="mt-3 text-center text-sm text-slate-500">Butuh bantuan? <a class="font-bold text-emerald-700 hover:text-emerald-800" href="mailto:halo.dompetku@gmail.com?subject=Bantuan%20DompetKu">Hubungi DompetKu Support</a></p>
+        <p class="mt-10 text-center text-xs text-slate-400">Developed by Nicholas Deva Yaman</p>
     </div></section>
 </main>
 @endsection

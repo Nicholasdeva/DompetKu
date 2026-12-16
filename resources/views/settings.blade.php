@@ -17,6 +17,10 @@
             </nav>
 
             <div class="min-w-0">
+                @if ($activeSection === 'categories')
+                    <livewire:categories.category-manager embedded />
+                @endif
+
                 @if ($activeSection === 'profile')
                 <section class="rounded-2xl bg-white p-5 ring-1 ring-slate-200/80 sm:p-7">
                     <form method="POST" action="{{ route('settings.profile.update', ['section' => 'profile']) }}" x-data="{ submitting: false }" x-on:submit="submitting = true" class="space-y-4">@csrf @method('PUT')

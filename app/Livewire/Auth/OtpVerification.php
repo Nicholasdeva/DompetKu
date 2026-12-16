@@ -45,7 +45,8 @@ class OtpVerification extends Component
         session()->regenerate();
 
         if ($result['login']) {
-            Auth::login($result['user'], $result['remember']);
+            Auth::guard('web')->setRememberDuration((int) config('session.lifetime'));
+            Auth::guard('web')->login($result['user'], $result['remember']);
 
             return $this->redirectIntended(route('dashboard'));
         }

@@ -91,6 +91,31 @@ it('renders only the selected settings subpage with its matching form', function
     }
 });
 
+it('keeps mobile navigation to five destinations and manages categories from settings', function (): void {
+    $user = User::factory()->create();
+
+    $content = $this->actingAs($user)->get(route('settings', ['section' => 'categories']))
+        ->assertOk()
+        ->assertSee('Kelola kategori pemasukan dan pengeluaranmu.')
+        ->assertSee('Pengelompokan')
+        ->assertSee('Tambah kategori')
+        ->getContent();
+
+    preg_match('/<nav aria-label="Navigasi utama"[^>]*>(.*?)<\/nav>/s', $content, $matches);
+
+    expect($matches[1] ?? '')->toContain('Beranda')
+        ->toContain('Catat')
+        ->toContain('Laporan')
+        ->toContain('Riwayat')
+        ->toContain('Pengaturan')
+        ->not->toContain('Kategori')
+        ->not->toContain('>H<')
+        ->toContain('<svg');
+
+    expect(substr_count($matches[1] ?? '', '<a '))->toBe(5);
+    expect($content)->toContain(route('settings', ['section' => 'categories']));
+});
+
 it('defaults invalid settings sections to the profile and keeps the selection in the URL', function (): void {
     $user = User::factory()->create();
 

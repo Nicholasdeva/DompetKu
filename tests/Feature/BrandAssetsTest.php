@@ -6,6 +6,7 @@ it('shows the official logo across authentication and application pages', functi
     $logoUrl = asset('images/dompetku-logo-horizontal.png');
 
     $this->get(route('login'))->assertOk()->assertSee($logoUrl, false);
+    $this->get(route('login'))->assertSee('Developed by Nicholas Deva Yaman');
     $this->get(route('register'))->assertOk()->assertSee($logoUrl, false);
 
     $user = User::factory()->create();
@@ -46,5 +47,19 @@ it('references only available raster assets in the manifest and app shell', func
 
     expect($layout)->toContain('favicon.png')
         ->toContain('apple-touch-icon.png')
-        ->toContain('site.webmanifest');
+        ->toContain('site.webmanifest')
+        ->toContain('data-app-splash')
+        ->toContain("document.documentElement.dataset.dompetkuSplash = 'show'")
+        ->toContain("!hasVisited || navigationType === 'reload'")
+        ->toContain("sessionStorage.setItem('dompetku-visited', '1')")
+        ->toContain('window.setTimeout')
+        ->toContain('1200')
+        ->toContain('duration-300');
+
+    $appScript = file_get_contents(resource_path('js/app.js'));
+
+    expect($appScript)->toContain("window.dompetkuDismissSplash?.(), 1200")
+        ->not->toContain('data-app-splash')
+        ->not->toContain("window.addEventListener('load', dismissSplash")
+        ->toContain("window.addEventListener('load', () => {");
 });

@@ -8,10 +8,19 @@ use App\Models\EmailOtpChallenge;
 use App\Models\User;
 use App\Services\EmailOtpService;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
+
+it('configures a persistent 30-day session with secure cookie defaults', function (): void {
+    expect(config('session.lifetime'))->toBe(43200)
+        ->and(config('session.expire_on_close'))->toBeFalse()
+        ->and(config('session.http_only'))->toBeTrue()
+        ->and(config('session.same_site'))->toBe('lax');
+});
 
 it('registers an unverified account and sends a hashed single-use OTP', function (): void {
     Mail::fake();
@@ -250,6 +259,30 @@ it('requires a second OTP step after valid password credentials and rotates the 
 
     $this->assertAuthenticatedAs($user);
     expect(session()->getId())->not->toBe($sessionIdBeforeOtp);
+});
+
+it('limits the remember-me cookie to the configured session lifetime', function (): void {
+    Mail::fake();
+    $user = User::factory()->create(['email' => 'remember@example.test', 'password' => 'SecurePass123!']);
+
+    Livewire::test(LoginForm::class)
+        ->set('email', $user->email)
+        ->set('password', 'SecurePass123!')
+        ->set('remember', true)
+        ->call('login')
+        ->assertRedirect(route('verification.notice'));
+
+    $mail = Mail::sent(AuthenticationOtpMail::class)->firstOrFail();
+    Livewire::test(OtpVerification::class)
+        ->set('code', $mail->code)
+        ->call('verify')
+        ->assertRedirect(route('dashboard'));
+
+    $recallerCookie = Cookie::queued(Auth::guard('web')->getRecallerName());
+
+    expect($recallerCookie)->not->toBeNull()
+        ->and($recallerCookie->getExpiresTime())->toBeGreaterThanOrEqual(now()->addDays(29)->timestamp)
+        ->and($recallerCookie->getExpiresTime())->toBeLessThanOrEqual(now()->addDays(30)->timestamp);
 });
 
 it('logs out an authenticated user and allows the login page after logout', function (): void {

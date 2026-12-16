@@ -10,6 +10,8 @@ use Livewire\Component;
 
 class CategoryManager extends Component
 {
+    public bool $embedded = false;
+
     public string $search = '';
 
     public bool $showForm = false;

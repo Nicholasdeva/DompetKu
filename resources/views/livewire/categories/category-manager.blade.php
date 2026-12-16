@@ -1,12 +1,16 @@
-<div class="min-h-screen">
+<div @class(['min-h-screen' => ! $embedded])>
+    @if (! $embedded)
     <aside class="fixed inset-y-0 left-0 z-20 hidden h-screen min-h-screen w-[250px] overflow-y-auto overscroll-contain border-r border-slate-200 bg-white px-5 py-7 lg:flex lg:flex-col">
         <x-dompetku-logo href="{{ route('dashboard') }}" image-class="h-8 w-auto" class="justify-start px-3" />
         <p class="mb-3 mt-12 px-3 text-[11px] font-bold uppercase tracking-[.18em] text-slate-400">Menu utama</p>
         <nav class="space-y-1">@foreach (['dashboard' => 'Dashboard', 'transactions' => 'Transaksi', 'categories' => 'Kategori', 'reports' => 'Laporan', 'history' => 'Riwayat', 'settings' => 'Pengaturan'] as $route => $label)<a href="{{ route($route) }}" class="flex items-center rounded-xl px-3 py-3 text-sm font-semibold {{ request()->routeIs($route) ? 'bg-emerald-50 text-emerald-800' : 'text-slate-600 hover:bg-slate-50' }}">{{ $label }}</a>@endforeach</nav>
     </aside>
-    <main class="min-w-0 lg:ml-[250px]">
+    @endif
+    <main class="min-w-0 {{ $embedded ? '' : 'lg:ml-[250px]' }}">
+        @if (! $embedded)
         <header class="flex items-center justify-between border-b border-slate-200 bg-white px-5 py-4 sm:px-8"><x-dompetku-logo href="{{ route('dashboard') }}" image-class="h-7 w-auto" class="lg:hidden" /><div class="hidden text-sm text-slate-500 lg:block">Atur kategori keuanganmu</div><div class="flex items-center gap-3"><span class="hidden text-sm font-semibold text-slate-600 sm:block">{{ auth()->user()->name }}</span><div class="grid size-9 place-items-center rounded-full bg-emerald-100 text-sm font-bold text-emerald-800">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div><form method="POST" action="{{ route('logout') }}">@csrf<button class="text-sm font-semibold text-slate-500 hover:text-navy-900">Keluar</button></form></div></header>
-        <div class="px-4 py-7 pb-24 sm:px-8 sm:py-9 lg:px-10 lg:pb-10">
+        @endif
+        <div class="px-4 py-7 pb-28 sm:px-8 sm:py-9 lg:px-10 lg:pb-10">
             <div class="mb-7 flex flex-wrap items-end justify-between gap-4"><div><p class="text-sm text-slate-500">Pengelompokan</p><h1 class="mt-1 text-2xl font-bold tracking-tight text-navy-950 sm:text-3xl">Kategori</h1><p class="mt-2 text-sm text-slate-500">Kelompokkan catatan supaya lebih mudah ditinjau.</p></div><button wire:click="create" class="min-h-11 rounded-xl bg-navy-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-navy-800">＋ Tambah kategori</button></div>
             @if ($statusMessage !== '')<div role="status" class="mb-5 flex items-start justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800"><span>{{ $statusMessage }}</span><button wire:click="$set('statusMessage', '')" aria-label="Tutup" class="text-emerald-700">×</button></div>@endif
             <label class="mb-6 block max-w-lg text-xs font-bold text-slate-500">Cari kategori<input wire:model.live.debounce.300ms="search" type="search" placeholder="Cari nama kategori" class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm font-normal text-slate-800 outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"></label>
@@ -29,6 +33,8 @@
 
         @if ($confirmedCategory !== null)<div class="fixed inset-0 z-40 grid place-items-center bg-navy-950/50 p-5 backdrop-blur-sm"><section role="alertdialog" aria-modal="true" aria-labelledby="delete-category-title" class="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl"><div class="grid size-12 place-items-center rounded-2xl bg-rose-50 text-xl text-rose-700">!</div><h2 id="delete-category-title" class="mt-4 text-lg font-extrabold text-navy-950">Hapus kategori {{ $confirmedCategory->name }}?</h2>@if ($confirmedCategory->transactions_count > 0)<p class="mt-2 text-sm leading-6 text-slate-500">Kategori ini digunakan oleh {{ $confirmedCategory->transactions_count }} transaksi. Kategori akan dinonaktifkan agar transaksi dan riwayatnya tetap utuh.</p>@else<p class="mt-2 text-sm leading-6 text-slate-500">Kategori yang dihapus tidak dapat dikembalikan.</p>@endif<div class="mt-6 flex justify-end gap-2"><button wire:click="$set('confirmDeleteId', null)" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-600">Batal</button><button wire:click="delete" wire:loading.attr="disabled" class="rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-rose-700 disabled:opacity-60">{{ $confirmedCategory->transactions_count > 0 ? 'Nonaktifkan kategori' : 'Ya, hapus' }}</button></div></section></div>@endif
 
-        <x-mobile-navigation />
+        @if (! $embedded)
+            <x-mobile-navigation />
+        @endif
     </main>
 </div>
