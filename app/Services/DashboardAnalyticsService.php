@@ -29,6 +29,7 @@ class DashboardAnalyticsService
      *     period_start: Carbon,
      *     period_end: Carbon,
      *     summary: array{balance: int, income: int, expense: int, cash_flow: int},
+     *     today_expense: int,
      *     chart: array{labels: list<string>, income: list<int>, expense: list<int>, totals: array{income: int, expense: int}},
      *     expense_categories: list<array{name: string, icon: ?string, color: ?string, amount: int, percentage: float}>,
      *     comparison: array<string, array{current: int, previous: int, difference: int, percentage: ?float}>,
@@ -58,6 +59,11 @@ class DashboardAnalyticsService
         }
 
         $periodSummary = $this->balanceSummary->summarizeForPeriod($user, $periodStart, $periodEnd);
+        $todayExpense = (int) $user->transactions()
+            ->where('type', 'expense')
+            ->where('transaction_date', '>=', $today->toDateString())
+            ->where('transaction_date', '<', $today->copy()->addDay()->toDateString())
+            ->sum('amount');
         $chart = $this->cashFlowChart($user, $periodStart, $periodEnd, $bucket);
         $expenseCategories = $this->expenseDistribution($user, $periodStart, $periodEnd);
         $comparison = $this->monthlyComparison($user, $today);
@@ -74,6 +80,7 @@ class DashboardAnalyticsService
             'period_start' => $periodStart,
             'period_end' => $periodEnd,
             'summary' => $periodSummary,
+            'today_expense' => $todayExpense,
             'chart' => $chart,
             'expense_categories' => $expenseCategories,
             'comparison' => $comparison,

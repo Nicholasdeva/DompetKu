@@ -3,7 +3,7 @@
     <aside class="fixed inset-y-0 left-0 z-20 hidden h-screen min-h-screen w-[250px] overflow-y-auto overscroll-contain border-r border-slate-200 bg-white px-5 py-7 lg:flex lg:flex-col">
         <x-dompetku-logo href="{{ route('dashboard') }}" image-class="h-8 w-auto" class="justify-start px-3" />
         <p class="mb-3 mt-12 px-3 text-[11px] font-bold uppercase tracking-[.18em] text-slate-400">Menu utama</p>
-        <nav class="space-y-1">@foreach (['dashboard' => 'Dashboard', 'transactions' => 'Transaksi', 'categories' => 'Kategori', 'reports' => 'Laporan', 'history' => 'Riwayat', 'settings' => 'Pengaturan'] as $route => $label)<a href="{{ route($route) }}" class="flex items-center rounded-xl px-3 py-3 text-sm font-semibold {{ request()->routeIs($route) ? 'bg-emerald-50 text-emerald-800' : 'text-slate-600 hover:bg-slate-50' }}">{{ $label }}</a>@endforeach</nav>
+        <nav aria-label="Menu utama" class="space-y-1">@foreach (['dashboard' => 'Dashboard', 'transactions' => 'Transaksi', 'categories' => 'Kategori', 'reports' => 'Laporan', 'history' => 'Riwayat', 'settings' => 'Pengaturan'] as $route => $label)<a href="{{ route($route) }}" @if (request()->routeIs($route, $route.'.*')) aria-current="page" @endif class="flex cursor-pointer items-center rounded-xl px-3 py-3 text-sm font-semibold {{ request()->routeIs($route, $route.'.*') ? 'bg-emerald-50 text-emerald-800' : 'text-slate-600 hover:bg-slate-50' }}">{{ $label }}</a>@endforeach</nav>
     </aside>
     @endif
     <main class="min-w-0 {{ $embedded ? '' : 'lg:ml-[250px]' }}">

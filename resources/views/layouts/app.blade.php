@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="google-site-verification" content="m7VRtFjExgm6uWs0TzeWnLKHlKN_iB0q2ChQkktn1bc" />
     <meta name="theme-color" content="#102a43">
     <title>{{ $seoTitle ?? (($title ?? 'DompetKu').' · DompetKu') }}</title>
@@ -68,7 +68,7 @@
     @livewireStyles
 </head>
 <body class="min-h-screen bg-stone-50 font-sans text-slate-800 antialiased">
-    <div data-app-splash class="fixed inset-0 z-[100] hidden place-items-center bg-navy-950 px-6 text-center text-white opacity-100 transition-opacity duration-300" aria-hidden="true">
+    <div data-app-splash class="pointer-events-none fixed inset-0 z-[100] hidden place-items-center bg-navy-950 px-6 text-center text-white opacity-100 transition-opacity duration-300" aria-hidden="true">
         <div class="flex flex-col items-center">
             <img src="{{ asset('images/dompetku-logo-horizontal.png') }}" alt="" width="507" height="121" fetchpriority="high" class="mb-6 h-auto w-56 max-w-[70vw] object-contain sm:w-64">
             <p class="text-lg font-semibold tracking-wide">DompetKu</p>

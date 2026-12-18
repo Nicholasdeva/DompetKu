@@ -44,6 +44,55 @@ it('aggregates daily cash flow into chart buckets', function (): void {
     Carbon::setTestNow();
 });
 
+it('shows todays expense total for the signed-in user only', function (): void {
+    Carbon::setTestNow('2026-12-15 12:00:00');
+    $user = User::factory()->create();
+    $otherUser = User::factory()->create();
+    Transaction::factory()->for($user)->create(['type' => 'expense', 'amount' => 25000, 'transaction_date' => '2026-12-15']);
+    Transaction::factory()->for($user)->create(['type' => 'expense', 'amount' => 15000, 'transaction_date' => '2026-12-15']);
+    Transaction::factory()->for($user)->create(['type' => 'income', 'amount' => 90000, 'transaction_date' => '2026-12-15']);
+    Transaction::factory()->for($user)->create(['type' => 'expense', 'amount' => 50000, 'transaction_date' => '2026-12-14']);
+    Transaction::factory()->for($otherUser)->create(['type' => 'expense', 'amount' => 700000, 'transaction_date' => '2026-12-15']);
+
+    $analytics = app(DashboardAnalyticsService::class)->build($user, 'month');
+
+    expect($analytics['today_expense'])->toBe(40000);
+    Carbon::setTestNow();
+});
+
+it('shows zero todays expenses when the user has no expense transactions today', function (): void {
+    Carbon::setTestNow('2026-12-15 12:00:00');
+    $user = User::factory()->create();
+    Transaction::factory()->for($user)->create(['type' => 'expense', 'amount' => 5000, 'transaction_date' => '2026-12-14']);
+
+    Livewire::actingAs($user)->test(DashboardAnalytics::class)
+        ->assertSee('Pengeluaran hari ini')
+        ->assertSee('Rp0');
+    Carbon::setTestNow();
+});
+
+it('refreshes todays expense total after a transaction is added edited or deleted', function (): void {
+    Carbon::setTestNow('2026-12-15 12:00:00');
+    $user = User::factory()->create();
+    $dashboard = Livewire::actingAs($user)->test(DashboardAnalytics::class);
+
+    $dashboard->assertSee('Rp0');
+
+    $transaction = Transaction::factory()->for($user)->create([
+        'type' => 'expense',
+        'amount' => 25000,
+        'transaction_date' => '2026-12-15',
+    ]);
+    $dashboard->set('period', '7d')->assertSee('Rp25.000');
+
+    $transaction->update(['amount' => 40000]);
+    $dashboard->set('period', 'month')->assertSee('Rp40.000');
+
+    $transaction->delete();
+    $dashboard->set('period', '7d')->assertSee('Rp0');
+    Carbon::setTestNow();
+});
+
 it('includes inactive categories and uncategorized expenses in the distribution', function (): void {
     Carbon::setTestNow('2026-12-15 12:00:00');
     $user = User::factory()->create();

@@ -4,7 +4,7 @@
         <p class="mb-3 mt-12 px-3 text-[11px] font-bold uppercase tracking-[.18em] text-slate-400">Menu utama</p>
         <nav class="space-y-1">
             @foreach (['dashboard' => 'Dashboard', 'transactions' => 'Transaksi', 'categories' => 'Kategori', 'reports' => 'Laporan', 'history' => 'Riwayat', 'settings' => 'Pengaturan'] as $route => $label)
-                <a href="{{ route($route) }}" class="flex items-center rounded-xl px-3 py-3 text-sm font-semibold {{ request()->routeIs($route) ? 'bg-emerald-50 text-emerald-800' : 'text-slate-600 hover:bg-slate-50' }}">{{ $label }}</a>
+                <a href="{{ route($route) }}" @if (request()->routeIs($route, $route.'.*')) aria-current="page" @endif class="flex cursor-pointer items-center rounded-xl px-3 py-3 text-sm font-semibold {{ request()->routeIs($route, $route.'.*') ? 'bg-emerald-50 text-emerald-800' : 'text-slate-600 hover:bg-slate-50' }}">{{ $label }}</a>
             @endforeach
         </nav>
     </aside>

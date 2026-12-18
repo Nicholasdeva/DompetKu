@@ -4,7 +4,7 @@
         <p class="mb-3 mt-12 px-3 text-[11px] font-bold uppercase tracking-[.18em] text-slate-400">Menu utama</p>
         <nav class="space-y-1">
             @foreach (['dashboard' => 'Dashboard', 'transactions' => 'Transaksi', 'categories' => 'Kategori', 'reports' => 'Laporan', 'history' => 'Riwayat', 'settings' => 'Pengaturan'] as $route => $label)
-                <a href="{{ route($route) }}" class="flex items-center rounded-xl px-3 py-3 text-sm font-semibold {{ request()->routeIs($route) ? 'bg-emerald-50 text-emerald-800' : 'text-slate-600 hover:bg-slate-50' }}">{{ $label }}</a>
+                <a href="{{ route($route) }}" @if (request()->routeIs($route, $route.'.*')) aria-current="page" @endif class="flex cursor-pointer items-center rounded-xl px-3 py-3 text-sm font-semibold {{ request()->routeIs($route, $route.'.*') ? 'bg-emerald-50 text-emerald-800' : 'text-slate-600 hover:bg-slate-50' }}">{{ $label }}</a>
             @endforeach
         </nav>
     </aside>
@@ -43,7 +43,7 @@
 
         @if ($showForm)
             <div class="fixed inset-0 z-30 grid items-end bg-navy-950/50 p-0 backdrop-blur-sm sm:items-center sm:p-5" wire:click.self="cancel">
-                <section role="dialog" aria-modal="true" aria-labelledby="transaction-form-title" class="max-h-[92vh] w-full overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:mx-auto sm:max-w-xl sm:rounded-3xl sm:p-7">
+                <section role="dialog" aria-modal="true" aria-labelledby="transaction-form-title" class="max-h-[92dvh] w-full overscroll-contain overflow-y-auto rounded-t-3xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:mx-auto sm:max-w-xl sm:rounded-3xl sm:p-7">
                     <div class="flex items-start justify-between gap-4"><div><p class="text-xs font-bold uppercase tracking-widest text-emerald-700">Catatan baru</p><h2 id="transaction-form-title" class="mt-1 text-xl font-extrabold text-navy-950">{{ $editingId ? 'Edit transaksi' : 'Tambah transaksi' }}</h2></div><button wire:click="cancel" aria-label="Tutup formulir" class="grid size-9 place-items-center rounded-full bg-slate-100 text-lg text-slate-600">×</button></div>
                     <form wire:submit="save" class="mt-6 space-y-4">
                         <div><p class="mb-2 text-sm font-semibold text-slate-700">Jenis transaksi</p><div class="grid grid-cols-2 gap-2"><button type="button" wire:click="$set('type', 'expense')" class="rounded-xl border px-3 py-3 text-sm font-bold {{ $type === 'expense' ? 'border-rose-300 bg-rose-50 text-rose-700 ring-2 ring-rose-100' : 'border-slate-200 text-slate-500' }}">− Pengeluaran</button><button type="button" wire:click="$set('type', 'income')" class="rounded-xl border px-3 py-3 text-sm font-bold {{ $type === 'income' ? 'border-emerald-300 bg-emerald-50 text-emerald-700 ring-2 ring-emerald-100' : 'border-slate-200 text-slate-500' }}">＋ Pemasukan</button></div>@error('type')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror</div>

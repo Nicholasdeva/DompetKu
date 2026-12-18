@@ -7,6 +7,48 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+@layer base {
+    html {
+        min-height: 100%;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        min-height: 100vh;
+        min-height: 100svh;
+        background-color: #f7f9f8;
+        color: #172b3f;
+    }
+
+    button,
+    a,
+    input,
+    select,
+    textarea {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    input:not([type='checkbox']):not([type='radio']):not([type='color']),
+    textarea,
+    select {
+        min-height: 2.75rem;
+        border-radius: 0.75rem;
+    }
+
+    :focus-visible {
+        outline: 3px solid rgb(16 185 129 / 45%);
+        outline-offset: 2px;
+    }
+}
+
+@media (max-width: 767px) {
+    input:not([type='checkbox']):not([type='radio']):not([type='color']),
+    textarea,
+    select {
+        font-size: 16px !important;
+    }
+}
+
 @theme {
     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
